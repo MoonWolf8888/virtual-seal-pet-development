@@ -1,0 +1,743 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0; /* VS Code panels add side padding by default */
+  background: #070417;
+}
+
+.pixel-font {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+
+/* a soft halo so the cube stands out against the galaxy */
+.room {
+  background: radial-gradient(ellipse 60% 42% at 50% 45%, rgba(40, 80, 190, 0.2), transparent 70%);
+}
+
+/* A warm star among many: the subtle way into the admin panel. */
+.secret-star {
+  position: absolute;
+  z-index: 10;
+  top: max(0.6rem, 7vh);
+  right: 5%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  cursor: default;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.secret-star svg {
+  opacity: 0.72;
+  filter: drop-shadow(0 0 2px rgba(255, 226, 166, 0.45));
+  animation: star-shimmer 5.5s ease-in-out infinite;
+}
+
+/* The same slow shimmer as the other stars, rather than a special blink. */
+@keyframes star-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+    scale: 0.85;
+  }
+  50% {
+    opacity: 0.9;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secret-star svg {
+    animation: none;
+  }
+}
+
+/*
+ * The tank's size comes from --tw / --th (tank pixels, set from the game).
+ * --px is how big one tank pixel is on screen: as big as the window allows, up to 3px.
+ * The acrylic frame is measured in --u (1% of the screen height), so wide tanks keep a slim frame.
+ */
+.display {
+  --tw: 128;
+  --th: 128;
+  --avail-w: calc(100vw - 32px);
+  --avail-h: max(200px, calc(100dvh - 500px));
+  --px: min(3px, calc(var(--avail-w) / (var(--tw) + var(--th) * 0.15)), calc(var(--avail-h) / (var(--th) * 1.14)));
+  --sw: calc(var(--tw) * var(--px));
+  --sh: calc(var(--th) * var(--px));
+  --u: calc(var(--sh) / 100);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ============================================================
+   TANK / CONSOLE THEME (matching the acrylic aquarium cube)
+   ============================================================ */
+
+/* Sleek acrylic console deck */
+.tank-console {
+  background: linear-gradient(180deg, rgba(20, 30, 68, 0.88) 0%, rgba(12, 18, 48, 0.94) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.26);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(230, 251, 255, 0.22),
+    inset 0 0 24px rgba(31, 147, 240, 0.12),
+    0 16px 36px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Console Header Bar */
+.tank-header {
+  background: linear-gradient(180deg, rgba(20, 30, 68, 0.82) 0%, rgba(12, 18, 48, 0.9) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.22);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(230, 251, 255, 0.2),
+    inset 0 0 18px rgba(31, 147, 240, 0.08),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Tactile Console Key / Button */
+.tank-btn {
+  background: linear-gradient(180deg, rgba(40, 60, 120, 0.38) 0%, rgba(18, 26, 62, 0.48) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.18);
+  border-radius: 14px;
+  color: #d1f2ff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  user-select: none;
+}
+.tank-btn:hover {
+  border-color: rgba(63, 210, 255, 0.45);
+  background: linear-gradient(180deg, rgba(63, 210, 255, 0.22), rgba(31, 147, 240, 0.18));
+  box-shadow: 0 0 12px rgba(63, 210, 255, 0.22);
+  color: #ffffff;
+}
+.tank-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+.tank-btn.is-active {
+  background: linear-gradient(180deg, rgba(63, 210, 255, 0.32), rgba(26, 111, 208, 0.32));
+  border-color: rgba(157, 238, 255, 0.65);
+  box-shadow:
+    0 0 16px rgba(63, 210, 255, 0.4),
+    inset 0 0 10px rgba(63, 210, 255, 0.25);
+  color: #ffffff;
+}
+
+/* Frosted glass pill badge */
+.tank-pill {
+  background: rgba(16, 26, 64, 0.65);
+  border: 1px solid rgba(157, 238, 255, 0.22);
+  border-radius: 999px;
+  color: #c4efff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Digital glowing status line */
+.tank-status {
+  color: #9deeff;
+  text-shadow: 0 0 10px rgba(63, 210, 255, 0.45);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- acrylic cube ---------- */
+.cube {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--sw) + 13.6 * var(--u));
+  height: calc(var(--sh) + 15.9 * var(--u));
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(190, 215, 235, 0.16), rgba(160, 190, 215, 0.08) 85%, rgba(200, 235, 235, 0.3));
+  box-shadow:
+    inset 0 0 0 1px rgba(235, 250, 255, 0.45),
+    inset 0 0 18px rgba(200, 230, 255, 0.18),
+    0 18px 30px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.6s;
+  will-change: transform;
+}
+
+/* a soft glow while the tank is changing size */
+.display.growing .cube {
+  box-shadow:
+    inset 0 0 0 1px rgba(235, 250, 255, 0.7),
+    inset 0 0 24px rgba(160, 235, 255, 0.35),
+    0 0 36px rgba(90, 210, 255, 0.45),
+    0 18px 30px rgba(0, 0, 0, 0.45);
+}
+
+.screen {
+  position: absolute;
+  left: calc(7.4 * var(--u));
+  top: calc(4.6 * var(--u));
+  width: var(--sw);
+  height: var(--sh);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #222b56 0%, #182046 60%, #111737 100%);
+  box-shadow:
+    0 0 0 1px rgba(170, 200, 255, 0.18),
+    inset 0 0 30px rgba(0, 0, 10, 0.55);
+  transition: filter 0.8s;
+}
+
+.screen-night {
+  filter: brightness(0.62) saturate(1.15);
+}
+
+.pixels {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(0 0 3px rgba(50, 180, 255, 0.75)) drop-shadow(0 0 10px rgba(30, 120, 255, 0.35));
+}
+
+.pixel-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(5, 8, 30, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 8, 30, 0.22) 1px, transparent 1px);
+  background-size: calc(100% / var(--tw)) calc(100% / var(--th));
+}
+
+.cube-edge {
+  position: absolute;
+  top: calc(1.2 * var(--u));
+  bottom: calc(1.2 * var(--u));
+  pointer-events: none;
+}
+
+.cube-edge-left {
+  left: calc(0.9 * var(--u));
+  width: calc(5.2 * var(--u));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 244, 220, 0.75) 35%, rgba(200, 215, 230, 0.18));
+}
+
+.cube-edge-right {
+  right: calc(0.9 * var(--u));
+  width: calc(4.3 * var(--u));
+  background: linear-gradient(90deg, rgba(120, 150, 180, 0.15), rgba(225, 240, 255, 0.55) 60%, rgba(120, 140, 160, 0.2));
+}
+
+.cube-base {
+  position: absolute;
+  left: calc(6.25 * var(--u));
+  right: calc(5.2 * var(--u));
+  bottom: calc(1.2 * var(--u));
+  height: calc(7.2 * var(--u));
+  background: linear-gradient(180deg, rgba(20, 30, 45, 0.55), rgba(210, 245, 240, 0.35) 45%, rgba(130, 170, 170, 0.3));
+  border-top: 1px solid rgba(220, 250, 255, 0.5);
+}
+
+.scratches {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: rgba(220, 235, 255, 0.4);
+  stroke-width: 0.35;
+  stroke-linecap: round;
+}
+
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(118deg, transparent 20%, rgba(255, 255, 255, 0.06) 32%, transparent 44%, transparent 72%, rgba(255, 255, 255, 0.035) 80%, transparent 86%);
+}
+
+/* ---------- pale stand ---------- */
+.stand {
+  width: min(100vw, calc(var(--sw) + 47.6 * var(--u)));
+  height: calc(9.7 * var(--u));
+  margin-top: -4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #d3ecea 0%, #c0dfde 40%, #8fb0b0 46%, #a9cbca 58%, #6d8d8d 100%);
+  box-shadow:
+    0 14px 24px rgba(0, 0, 0, 0.5),
+    0 -6px 26px rgba(130, 220, 230, 0.08);
+}
+
+/* painted homes: no neon glow, and a stand to match */
+.display-painted .pixels {
+  filter: none;
+}
+
+.display-painted .pixel-grid {
+  opacity: 0.35;
+}
+
+.display-painted .stand {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--stand), white 30%) 0%,
+    var(--stand) 40%,
+    color-mix(in srgb, var(--stand), #1d1626 30%) 46%,
+    color-mix(in srgb, var(--stand), #1d1626 12%) 58%,
+    color-mix(in srgb, var(--stand), #1d1626 42%) 100%
+  );
+}
+
+/* the screen the seal roams on (day-30 perk) */
+.roam-canvas {
+  image-rendering: pixelated;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(50, 180, 255, 0.75)) drop-shadow(0 0 10px rgba(30, 120, 255, 0.35));
+}
+
+/* ---------- admin ---------- */
+@media (max-width: 1023px) {
+  /* shrink the tank so it stays visible above the bottom sheet */
+  .room-admin .display {
+    --avail-w: 82vw;
+    --avail-h: max(150px, calc(50dvh - 175px));
+  }
+}
+
+@media (min-width: 1024px) {
+  /* leave room for the side panel */
+  .room-admin .display {
+    --avail-w: calc(100vw - 376px - 48px);
+  }
+}
+
+.shake {
+  animation: shake 0.35s;
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -8px;
+  }
+  40%,
+  80% {
+    translate: 8px;
+  }
+}
+
+/* ---------- pet chat bubbles ---------- */
+.speech {
+  position: fixed;
+  z-index: 35; /* over roaming pets, under the admin panel and dialogs */
+  width: max-content;
+  max-width: min(220px, 70vw);
+  translate: -50% calc(-100% - 8px);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.speech-bubble {
+  position: relative;
+  border: 2px solid #8fd8ee;
+  border-radius: 14px;
+  background: #fffaf3;
+  padding: 7px 11px;
+  color: #3a2f55;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(5, 8, 30, 0.35);
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: var(--tail, 50%);
+  width: 9px;
+  height: 9px;
+  translate: -50%;
+  rotate: 45deg;
+  border-right: 2px solid #8fd8ee;
+  border-bottom: 2px solid #8fd8ee;
+  background: #fffaf3;
+}
+
+.speech-on {
+  visibility: visible;
+}
+
+.speech-on .speech-bubble {
+  animation:
+    speech-pop 0.35s cubic-bezier(0.2, 1.8, 0.5, 1),
+    speech-bob 2.4s ease-in-out 0.35s infinite;
+}
+
+@keyframes speech-pop {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+
+@keyframes speech-bob {
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speech-on .speech-bubble {
+    animation: none;
+  }
+}
+
+/* ---------- Electron full-desktop companion overlay (Desktop Goose style) ---------- */
+html.overlay-mode,
+html.overlay-mode body,
+html.overlay-mode #root {
+  background: transparent !important;
+  margin: 0;
+  overflow: hidden;
+}
+
+.desktop-overlay-root {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: none; /* the Roam canvas opts back in only over a pet */
+}
+
+.desktop-overlay-root .roam-canvas {
+  pointer-events: none;
+}
+
+/* ============================================================
+   Dedicated Mobile Interface (.m-app) — touch-first, one column
+   ============================================================ */
+.m-app {
+  position: relative;
+  min-height: 100dvh;
+  color: #e6f6ff;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.m-app .m-shell {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) 12px calc(8px + env(safe-area-inset-bottom));
+}
+
+/* Top bar matching tank header */
+.m-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px 6px;
+}
+.m-avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: linear-gradient(180deg, rgba(20, 30, 68, 0.85) 0%, rgba(12, 18, 48, 0.92) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(31, 147, 240, 0.25), inset 0 1px 0 rgba(230, 251, 255, 0.2);
+}
+.m-avatar:active { transform: scale(0.92); }
+.m-title { flex: 1; min-width: 0; }
+.m-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #e6fbff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 10px rgba(63, 210, 255, 0.45);
+}
+.m-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.m-chip {
+  font-size: 10px;
+  line-height: 1;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(157, 238, 255, 0.22);
+  background: rgba(16, 26, 64, 0.65);
+  color: #c4efff;
+}
+.m-chip-amber { color: #ffe2a8; border-color: rgba(255, 200, 90, 0.35); background: rgba(255, 180, 60, 0.12); }
+.m-chip-cyan { color: #c9f4ff; border-color: rgba(90, 220, 255, 0.4); background: rgba(63, 210, 255, 0.15); }
+
+.m-icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(40, 60, 120, 0.35) 0%, rgba(18, 26, 62, 0.45) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.22);
+  color: #d1f2ff;
+  transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.m-icon-btn:active { transform: scale(0.92); }
+.m-icon-btn.is-on {
+  background: linear-gradient(180deg, rgba(63, 210, 255, 0.32), rgba(26, 111, 208, 0.32));
+  border-color: rgba(157, 238, 255, 0.65);
+  box-shadow: 0 0 12px rgba(63, 210, 255, 0.35);
+  color: #ffffff;
+}
+.m-admin-btn {
+  background: rgba(255, 210, 90, 0.14);
+  border-color: rgba(255, 210, 90, 0.35);
+  color: #ffe2a8;
+}
+
+/* Scroll body */
+.m-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 2px 80px;
+}
+.m-scene {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2px 0;
+}
+.m-scene .display { --avail-w: min(94vw, 400px); --avail-h: 310px; }
+
+/* Status card using tank console theme */
+.m-card {
+  border-radius: 18px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(20, 30, 68, 0.88) 0%, rgba(12, 18, 48, 0.94) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.26);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(230, 251, 255, 0.22),
+    inset 0 0 20px rgba(31, 147, 240, 0.1),
+    0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.m-status {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #9deeff;
+  text-shadow: 0 0 8px rgba(63, 210, 255, 0.4);
+  min-height: 16px;
+}
+.m-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.m-lock-hint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 10px;
+  color: #7f93c4;
+}
+
+/* Big actions matching tactile console keys */
+.m-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.m-action {
+  min-height: 64px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #d1f2ff;
+  background: linear-gradient(180deg, rgba(40, 60, 120, 0.38) 0%, rgba(18, 26, 62, 0.48) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.m-action:active { transform: scale(0.94); }
+.m-action.is-active {
+  background: linear-gradient(180deg, rgba(63, 210, 255, 0.32), rgba(26, 111, 208, 0.32));
+  border-color: rgba(157, 238, 255, 0.65);
+  box-shadow: 0 0 14px rgba(63, 210, 255, 0.35);
+  color: #ffffff;
+}
+.m-action-icon { font-size: 22px; line-height: 1; }
+
+/* Mode segmented control matching console */
+.m-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(10, 16, 40, 0.6);
+  border: 1px solid rgba(157, 238, 255, 0.2);
+}
+.m-mode button {
+  min-height: 42px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #92b8e8;
+  transition: all 0.16s ease;
+}
+.m-mode button.is-active {
+  background: linear-gradient(180deg, rgba(63, 210, 255, 0.3), rgba(26, 111, 208, 0.25));
+  border: 1px solid rgba(157, 238, 255, 0.5);
+  box-shadow: 0 0 10px rgba(63, 210, 255, 0.25);
+  color: #ffffff;
+  font-weight: 600;
+}
+.m-mode button.is-locked { color: #64748b; }
+.m-tip {
+  margin: 2px 4px 0;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #72a2c8;
+}
+
+/* Bottom nav matching the tank console base */
+.m-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(18, 28, 64, 0.94) 0%, rgba(10, 14, 40, 0.98) 100%);
+  border-top: 1px solid rgba(157, 238, 255, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+}
+.m-nav-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  font-size: 10px;
+  color: #92b8e8;
+  border-radius: 12px;
+  transition: all 0.15s ease;
+}
+.m-nav-btn span { font-size: 20px; line-height: 1; }
+.m-nav-btn:active { transform: scale(0.92); }
+.m-nav-btn.is-active {
+  color: #e6fbff;
+  background: rgba(63, 210, 255, 0.18);
+  border: 1px solid rgba(157, 238, 255, 0.35);
+  box-shadow: 0 0 12px rgba(63, 210, 255, 0.25);
+}
+.m-nav-badge {
+  position: absolute;
+  top: 3px;
+  right: calc(50% - 18px);
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3.5px;
+  border-radius: 999px;
+  background: #22d3ee;
+  color: #0c1438;
+  font-size: 9px;
+  font-weight: 700;
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.6);
+}
+
+/* Mobile celebration modal */
+.m-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 6, 24, 0.75);
+  backdrop-filter: blur(4px);
+}
+.m-celebrate {
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  border-radius: 20px;
+  padding: 24px 20px;
+  background: linear-gradient(180deg, rgba(20, 30, 68, 0.96) 0%, rgba(12, 18, 48, 0.98) 100%);
+  border: 1px solid rgba(157, 238, 255, 0.3);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6), 0 0 30px rgba(63, 210, 255, 0.2);
+  color: #e6f6ff;
+}
+.m-celebrate-kicker { font-size: 11px; letter-spacing: 0.35em; color: #fcd34d; }
+.m-celebrate-emoji { font-size: 48px; margin: 10px 0; }
+.m-celebrate h2 { font-size: 19px; color: #c9f4ff; margin: 4px 0 8px; }
+.m-celebrate p { font-size: 12px; line-height: 1.6; color: #c3d6ff; margin: 0 0 16px; }
+.m-primary-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #eaffff;
+  background: linear-gradient(180deg, rgba(63, 210, 255, 0.35), rgba(31, 147, 240, 0.25));
+  border: 1px solid rgba(157, 238, 255, 0.5);
+  box-shadow: 0 0 12px rgba(63, 210, 255, 0.25);
+}
+.m-primary-btn:active { transform: scale(0.98); }
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .m-scene .display { --avail-w: 94vw; --avail-h: 270px; }
+  .m-action { min-height: 58px; }
+  .m-action-icon { font-size: 20px; }
+}
+
+/* ============================================================
+   Opening Boot Screen Animation
+   ============================================================ */
+.opening-screen {
+  background: radial-gradient(ellipse at 50% 45%, rgba(16, 26, 68, 0.94) 0%, rgba(7, 4, 23, 0.98) 75%, #04030d 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
