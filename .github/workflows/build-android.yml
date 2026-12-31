@@ -19,18 +19,25 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 14742923
+          packages: platform-tools
       - name: Install dependencies
         run: npm ci
       - name: Build the web app
         run: npm run build
-      - name: Add the Android project
-        run: npx cap add android
+      - name: Generate fresh Android project
+        run: |
+          rm -rf android
+          npx cap add android
       - name: Sync web assets
         run: npx cap sync android
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
       - name: Upload .apk
         uses: actions/upload-artifact@v4
         with:
